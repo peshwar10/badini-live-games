@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>یاریێن لایفێ | بادینی گەیمز — TikTok / Kick / Twitch</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Kurdish-friendly Google Font: Vazirmatn -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: #07090f;
+            color: #e2e8f0;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(circle at 12% 10%, rgba(225, 29, 72, 0.14) 0%, transparent 40%),
+                radial-gradient(circle at 88% 15%, rgba(124, 58, 237, 0.13) 0%, transparent 40%),
+                radial-gradient(circle at 50% 95%, rgba(6, 182, 212, 0.10) 0%, transparent 45%);
+            min-height: 100vh;
+        }
+        body.standalone-transparent {
+            background: transparent !important;
+            background-image: none !important;
+        }
+        body.standalone-chroma {
+            background: #00ff00 !important;
+            background-image: none !important;
+        }
+        button, [role="button"], .tappable {
+            touch-action: manipulation;
+            cursor: pointer;
+            user-select: none;
+        }
+        .glass {
+            background: rgba(13, 17, 29, 0.84);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-card {
+            background: linear-gradient(145deg, rgba(20, 26, 44, 0.92), rgba(11, 15, 26, 0.96));
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(225, 29, 72, 0.45);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #e11d48, #7c3aed);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+        .btn-primary:hover {
+            box-shadow: 0 0 22px rgba(225, 29, 72, 0.45);
+        }
+        .btn-primary:active { transform: scale(0.97); }
+        .btn-emerald {
+            background: linear-gradient(135deg, #059669, #0891b2);
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+        }
+        .btn-emerald:hover {
+            box-shadow: 0 0 22px rgba(16, 185, 129, 0.35);
+        }
+        .btn-emerald:active { transform: scale(0.97); }
+        .neon-title {
+            background: linear-gradient(90deg, #fb7185, #e879f9, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .checkerboard {
+            background-color: #111827;
+            background-image:
+                linear-gradient(45deg, #1f2937 25%, transparent 25%),
+                linear-gradient(-45deg, #1f2937 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #1f2937 75%),
+                linear-gradient(-45deg, transparent 75%, #1f2937 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+        }
+        .chroma-bg { background-color: #00ff00 !important; background-image: none !important; }
+        .dark-bg { background-color: #0f0f13 !important; background-image: none !important; }
+        .wheel-pointer {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 16px solid transparent;
+            border-right: 16px solid transparent;
+            border-top: 30px solid #f59e0b;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.65));
+            z-index: 20;
+            pointer-events: none;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #07090f; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #e11d48; }
+        @keyframes slide-in {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chat-msg { animation: slide-in 0.2s ease-out; }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Standalone Overlay Root (hidden unless ?overlay=... or standalone preview) -->
+    <div id="standalone-overlay-root" class="fixed inset-0 z-[100] hidden items-center justify-center p-6 pointer-events-none">
+        <div id="standalone-overlay-content" class="w-full max-w-xl pointer-events-auto"></div>
+        <button type="button" id="exit-standalone-btn" class="fixed top-4 left-4 pointer-events-auto px-3.5 py-2 rounded-xl bg-black/75 border border-white/20 text-xs font-bold text-white hover:bg-rose-600/80 transition hidden">
+            <i class="fa-solid fa-xmark ml-1"></i> دەرکەفتن ژ ئۆڤەرلەی
+        </button>
+    </div>
+
+    <!-- Toast Notification (never blocks clicks) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[90] px-5 py-3 rounded-2xl glass border border-rose-500/40 text-sm font-bold text-white shadow-2xl opacity-0 pointer-events-none transition-all duration-200 flex items-center gap-2 max-w-[92vw]">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 shrink-0"></i>
+        <span id="toast-msg" class="truncate"></span>
+    </div>
+
+    <!-- Winner Banner Overlay (never blocks clicks when hidden) -->
+    <div id="winner-overlay" class="fixed inset-0 z-[80] hidden pointer-events-none items-center justify-center p-4 bg-black/55 backdrop-blur-[2px]">
+        <div class="glass border-2 border-emerald-400/70 bg-slate-950/95 rounded-3xl px-8 py-6 text-center shadow-[0_0_50px_rgba(16,185,129,0.45)] max-w-md w-full pointer-events-auto">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-3xl mb-3">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+            <p id="winner-overlay-subtitle" class="text-xs font-bold text-emerald-300 mb-1">ئافەرین! بەرسڤا ڕاست</p>
+            <h3 id="winner-overlay-name" class="text-2xl sm:text-3xl font-black text-white break-words"></h3>
+            <p id="winner-overlay-points" class="text-sm font-bold text-amber-400 mt-1"></p>
+            <p class="text-[11px] text-slate-400 mt-4">کرتە ل هەر جهەکی بکە بۆ گرتنێ</p>
+        </div>
+    </div>
+
+    <!-- Main App Shell -->
+    <div id="app-shell" class="flex flex-col min-h-screen">
+
+        <!-- 1. TOP HEADER & NAVIGATION -->
+        <header class="glass sticky top-0 z-40 border-b border-white/10 px-4 lg:px-6 py-3">
+            <div class="max-w-[1680px] mx-auto flex flex-wrap items-center justify-between gap-3">
+                <!-- Brand -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-rose-600 via-purple-600 to-cyan-500 flex items-center justify-center text-white text-lg shadow-lg shrink-0">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-black text-lg sm:text-xl leading-none neon-title">یاریێن لایفێ</h1>
+                        <p class="text-[11px] text-slate-400 mt-0.5">کوردی بادینی — بەخۆڕایە ١٠٠٪ بێ بەشداربوون</p>
+                    </div>
+                </div>
+
+                <!-- Live Connection Status Badge + Sound -->
+                <div class="flex items-center gap-2">
+                    <button type="button" id="global-conn-badge" class="flex items-center gap-2 px-3.5 py-2 rounded-xl glass border border-rose-500/35 text-xs font-bold text-rose-300 hover:bg-white/5 transition">
+                        <span id="global-conn-dot" class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                        <span id="global-conn-text">گرێدای نینە</span>
+                    </button>
+                    <button type="button" id="sound-toggle-btn" class="w-9 h-9 rounded-xl glass text-cyan-400 hover:bg-white/10 flex items-center justify-center" title="دەنگ">
+                        <i id="sound-toggle-icon" class="fa-solid fa-volume-high"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="flex-1 flex flex-col xl:flex-row max-w-[1680px] w-full mx-auto">
+
+            <!-- Sidebar Navigation -->
+            <aside class="w-full xl:w-[220px] glass border-b xl:border-b-0 xl:border-l border-white/10 p-3 shrink-0">
+                <nav aria-label="بەشێن سەرەکی" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-1 gap-2">
+                    <button type="button" data-section="games" class="main-nav-btn flex items-center justify-center xl:justify-start gap-2.5 px-3.5 py-3 rounded-2xl text-xs sm:text-sm font-bold border transition bg-rose-600/20 border-rose-500/50 text-rose-200">
+                        <i class="fa-solid fa-gamepad w-4 text-center"></i>
+                        <span>یاری (٨)</span>
+                    </button>
+                    <button type="button" data-section="overlays" class="main-nav-btn flex items-center justify-center xl:justify-start gap-2.5 px-3.5 py-3 rounded-2xl text-xs sm:text-sm font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5">
+                        <i class="fa-solid fa-layer-group w-4 text-center"></i>
+                        <span>ئۆڤەرلەیێن لایفێ</span>
+                    </button>
+                    <button type="button" data-section="platforms" class="main-nav-btn flex items-center justify-center xl:justify-start gap-2.5 px-3.5 py-3 rounded-2xl text-xs sm:text-sm font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5">
+                        <i class="fa-solid fa-plug w-4 text-center"></i>
+                        <span>گرێدان</span>
+                    </button>
+                    <button type="button" data-section="scoreboard" class="main-nav-btn flex items-center justify-center xl:justify-start gap-2.5 px-3.5 py-3 rounded-2xl text-xs sm:text-sm font-bold border transition glass border-white/10 text-amber-300 hover:bg-white/5">
+                        <i class="fa-solid fa-trophy w-4 text-center"></i>
+                        <span>خالێن یاریکەران</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Center Content Area -->
+            <main class="flex-1 p-4 lg:p-6 min-w-0 space-y-5">
+
+                <!-- ============================= -->
+                <!-- GLOBAL AUTOMATIC LIVE JOIN LOBBY -->
+                <!-- ============================= -->
+                <section id="lobby-banner" class="glass rounded-3xl p-4 sm:p-5 border border-cyan-500/30 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div id="lobby-status-icon" class="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl shrink-0">
+                                <i class="fa-solid fa-hourglass-half"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h2 class="font-black text-white text-base">لیستا بەژداربوویان (<span id="lobby-count">0</span>)</h2>
+                                    <span id="lobby-state-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-bold">چاڤەڕێیا دەستپێکرنێ</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 mt-0.5">
+                                    بینەر بنڤیسن: <b class="text-cyan-300">join</b> ، <b class="text-cyan-300">!join</b> ، <b class="text-cyan-300">1</b> ، <b class="text-cyan-300">kurdistan</b> ، <b class="text-cyan-300">کوردستان</b> یان <b class="text-cyan-300">بەژدار</b>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="start-game-btn" class="btn-emerald px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-black text-white flex items-center gap-2 shadow-lg">
+                                <i class="fa-solid fa-play"></i>
+                                <span>دەستپێکرنا یاریێ</span>
+                            </button>
+                            <button type="button" id="reset-lobby-btn" class="px-4 py-2.5 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 text-xs font-bold flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>گرتنا لۆبی</span>
+                            </button>
+                            <button type="button" id="clear-lobby-btn" class="px-3.5 py-2.5 rounded-2xl bg-rose-500/20 border border-rose-500/30 text-rose-300 hover:bg-rose-500/30 text-xs font-bold" title="پاقژکرنا لیستێ">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Joined Players Chips -->
+                    <div id="lobby-players-list" class="flex flex-wrap gap-2 min-h-[38px] items-center">
+                        <span class="text-xs text-slate-500">هێشتا چ بینەر نەهاتینە د لۆبیدا...</span>
+                    </div>
+
+                    <!-- Only Joined Players Toggle -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">
+                        <label class="flex items-center gap-2.5 text-xs font-bold text-slate-200 cursor-pointer">
+                            <input id="only-joined-toggle" type="checkbox" checked class="w-4 h-4 accent-rose-500">
+                            <span>تەنێ بەژداربوو دشێن بەرسڤ بدەن</span>
+                        </label>
+                        <span id="lobby-hint-text" class="text-[11px] font-bold text-amber-300">
+                            <i class="fa-solid fa-circle-info ml-1"></i>یاری د لۆبیدایە — کرتە ل «دەستپێکرنا یاریێ» بکە دا دەستپێبکەت.
+                        </span>
+                    </div>
+                </section>
+
+                <!-- ============================= -->
+                <!-- SECTION 1: 8 GAMES HUB        -->
+                <!-- ============================= -->
+                <div id="section-games" class="main-section space-y-5">
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        <button type="button" data-game="quiz" class="game-tab flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold border transition bg-purple-600/25 border-purple-500/50 text-purple-200">
+                            <i class="fa-solid fa-circle-question"></i><span class="truncate">پسیار و بەرسڤ</span>
+                        </button>
+                        <button type="button" data-game="spy" class="game-tab flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5">
+                            <i class="fa-solid fa-user-secret"></i><span class="truncate">جاسوس</span>
+                        </button>
+                        <button type="button" data-game="wheel" class="game-tab flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5">
+                            <i class="fa-solid fa-dharmachakra"></i><span class="truncate">چەرخێ بەختی</span>
+                        </button>
+                        <button type="button" data-game="scramble" class="game-tab flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5">
+                            <i class="fa-solid fa-spell-check"></i><span class="truncate">ئەو چ پەیڤە؟</span>
+                        </button>
+                        <button type="button" data-game="fasttype" class="game-tab flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5">
+                            <i class="fa-solid fa-keyboard"></i><span class="truncate">خێراترین نڤیسین</span>
+                        </button>
+                        <button type="button" data-game="poll" class="game-tab flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5">
+                            <i class="fa-solid fa-chart-simple"></i><span class="truncate">ڕاپرسی و دەنگدان</span>
+                        </button>
+                        <button type="button" data-game="emoji" class="game-tab flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5">
+                            <i class="fa-solid fa-icons"></i><span class="truncate">شەڕێ ئیمۆجی</span>
+                        </button>
+                        <button type="button" data-game="number" class="game-tab flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5">
+                            <i class="fa-solid fa-hashtag"></i><span class="truncate">ژمارەیا نهێنی</span>
+                        </button>
+                    </div>
+
+                    <!-- GAME 1: QUIZ -->
+                    <section id="panel-quiz" class="game-panel glass rounded-3xl p-5 md:p-7 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <span id="quiz-cat" class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold">جوگرافیا</span>
+                                <span id="quiz-progress-text" class="text-xs text-slate-400 font-semibold">پسیارا 1 ژ 5</span>
+                            </div>
+                            <div class="flex items-center gap-3 text-xs font-bold">
+                                <span class="text-amber-400"><i class="fa-solid fa-fire ml-1"></i>زنجیرە: <span id="quiz-streak">0</span></span>
+                                <span class="text-cyan-400"><i class="fa-solid fa-star ml-1"></i>خال: <span id="quiz-score">0</span></span>
+                                <button type="button" id="quiz-restart-btn" class="px-3 py-1.5 rounded-xl glass hover:bg-white/10 text-slate-200"><i class="fa-solid fa-rotate-right ml-1"></i>ژ نوی</button>
+                            </div>
+                        </div>
+                        <h2 id="quiz-question" class="text-xl sm:text-2xl font-black text-white leading-relaxed"></h2>
+                        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+                            <p class="text-xs text-purple-300 bg-purple-500/10 border border-purple-500/20 rounded-xl py-2 px-3">پشتی دەستپێکرنا یاریێ، بەژداربوو ژمارە <b>1</b>–<b>4</b> بنڤیسن!</p>
+                            <button type="button" id="quiz-next-btn" class="btn-primary px-6 py-2.5 rounded-2xl text-sm font-bold text-white flex items-center gap-2"><span>پسیارا دوایێ</span><i class="fa-solid fa-arrow-left"></i></button>
+                        </div>
+                    </section>
+
+                    <!-- GAME 2: SPY -->
+                    <section id="panel-spy" class="game-panel hidden glass rounded-3xl p-5 md:p-7 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-xl font-black text-white flex items-center gap-2"><i class="fa-solid fa-user-secret text-rose-400"></i>کێ یە دناڤ مەدا؟ (جاسوس)</h2>
+                                <p class="text-xs text-slate-400 mt-1">ب شێوێ ئۆتۆماتیکی ژ «لیستا بەژداربوویان» یاریکەران وەردگریت.</p>
+                            </div>
+                            <span id="spy-round-badge" class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold">ئامادەکاری</span>
+                        </div>
+                        <div id="spy-categories" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+                        <div class="flex gap-2">
+                            <input id="spy-name-input" type="text" placeholder="ناڤێ یاریکەری زێدە بکە..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900/80 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400">
+                            <button type="button" id="spy-add-btn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold"><i class="fa-solid fa-plus"></i> زێدەکرن</button>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button type="button" id="spy-sync-lobby-btn" class="py-3 px-4 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/30 text-xs font-bold"><i class="fa-solid fa-users ml-1"></i>وەرگرتن ژ لۆبی</button>
+                            <button type="button" id="spy-start-btn" class="flex-1 btn-primary py-3 px-5 rounded-2xl text-sm font-bold text-white"><i class="fa-solid fa-play ml-1"></i>دەستپێکرنا گەڕێ</button>
+                            <button type="button" id="spy-reveal-all-btn" class="py-3 px-5 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 text-sm font-bold"><i class="fa-solid fa-eye ml-1"></i>ئاشکراکرنا جاسوسی</button>
+                        </div>
+                        <div id="spy-result-box" class="hidden p-4 rounded-2xl bg-rose-500/20 border border-rose-400/50 text-center space-y-1"></div>
+                        <div id="spy-players-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                    </section>
+
+                    <!-- GAME 3: WHEEL -->
+                    <section id="panel-wheel" class="game-panel hidden glass rounded-3xl p-5 md:p-7">
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                            <div class="flex flex-col items-center gap-5">
+                                <div class="relative w-72 h-72 sm:w-80 sm:h-80">
+                                    <div class="wheel-pointer"></div>
+                                    <canvas id="wheel-canvas" width="320" height="320" class="w-full h-full rounded-full shadow-2xl border-4 border-white/15"></canvas>
+                                </div>
+                                <div class="flex flex-wrap gap-2.5 justify-center">
+                                    <button type="button" id="wheel-spin-btn" class="btn-primary px-9 py-3.5 rounded-2xl text-base font-black text-white shadow-xl"><i class="fa-solid fa-rotate ml-1"></i>بزڤڕینە!</button>
+                                    <button type="button" id="wheel-sync-lobby-btn" class="px-5 py-3.5 rounded-2xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-xs font-bold"><i class="fa-solid fa-users ml-1"></i>وەرگرتن ژ لۆبی</button>
+                                </div>
+                                <div id="wheel-result" class="text-center min-h-[28px] text-lg font-black text-amber-300"></div>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="font-extrabold text-white text-base">برگەیێن چەرخی (<span id="wheel-count">0</span>)</h3>
+                                    <button type="button" id="wheel-reset-btn" class="text-xs text-slate-400 hover:text-rose-400 font-bold">ڤەگەڕاندنا بنەڕەت</button>
+                                </div>
+                                <div class="flex gap-2">
+                                    <input id="wheel-new-item" type="text" placeholder="ناڤەک یان برگەیەکی زێدە بکە..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900/80 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                                    <button type="button" id="wheel-add-btn" class="btn-emerald px-5 py-2.5 rounded-xl text-sm font-bold text-white"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                                <div id="wheel-items-list" class="max-h-60 overflow-y-auto space-y-2 pl-1"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- GAME 4: SCRAMBLE -->
+                    <section id="panel-scramble" class="game-panel hidden glass rounded-3xl p-5 md:p-7 space-y-5">
+                        <div class="flex items-center justify-between">
+                            <span id="scramble-progress" class="text-xs font-bold text-slate-400">پەیڤا 1 ژ 5</span>
+                            <span class="text-xs font-bold text-cyan-400"><i class="fa-solid fa-star ml-1"></i>خال: <span id="scramble-score">0</span></span>
+                        </div>
+                        <div class="max-w-lg mx-auto text-center space-y-4">
+                            <div class="p-6 rounded-3xl glass border border-cyan-500/30 space-y-3">
+                                <button type="button" id="scramble-hint-btn" class="px-3.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-bold"><i class="fa-solid fa-lightbulb ml-1"></i>ڕێنیشاندەر</button>
+                                <p id="scramble-hint-text" class="hidden text-sm font-bold text-amber-300"></p>
+                                <p id="scramble-word-display" class="text-3xl sm:text-4xl font-black text-white tracking-widest py-3"></p>
+                            </div>
+                            <input id="scramble-input" type="text" placeholder="پەیڤا ڕاست ل ڤێرێ بنڤیسە..." class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-white/15 text-center text-base font-bold text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+                            <div class="flex gap-3">
+                                <button type="button" id="scramble-check-btn" class="flex-1 btn-emerald py-3 rounded-2xl text-sm font-bold text-white">پشکنین</button>
+                                <button type="button" id="scramble-skip-btn" class="px-6 py-3 rounded-2xl glass text-sm font-bold text-slate-300 hover:bg-white/10">تێپەڕاندن</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- GAME 5: FAST TYPE -->
+                    <section id="panel-fasttype" class="game-panel hidden glass rounded-3xl p-5 md:p-7 space-y-5">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-black text-white flex items-center gap-2"><i class="fa-solid fa-keyboard text-emerald-400"></i>خێراترین نڤیسین</h2>
+                            <span class="text-xs font-bold text-emerald-400">خال: <span id="fasttype-score">0</span></span>
+                        </div>
+                        <div class="max-w-lg mx-auto text-center space-y-4">
+                            <div class="p-7 rounded-3xl glass border border-emerald-500/35">
+                                <p class="text-xs text-slate-400 mb-2">یەکەم کەس ئەڤ پەیڤە بنڤیسێت دبەتەوە!</p>
+                                <p id="fasttype-target" class="text-3xl sm:text-4xl font-black text-emerald-300 py-2"></p>
+                            </div>
+                            <input id="fasttype-input" type="text" placeholder="ب خێرایی ل ڤێرێ بنڤیسە..." class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-white/15 text-center text-base font-bold text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+                            <div class="flex gap-3">
+                                <button type="button" id="fasttype-check-btn" class="flex-1 btn-emerald py-3 rounded-2xl text-sm font-bold text-white">هنارتن</button>
+                                <button type="button" id="fasttype-next-btn" class="px-6 py-3 rounded-2xl glass text-sm font-bold text-slate-300 hover:bg-white/10">پەیڤا دوایێ</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- GAME 6: LIVE POLL -->
+                    <section id="panel-poll" class="game-panel hidden glass rounded-3xl p-5 md:p-7 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-lg font-black text-white flex items-center gap-2"><i class="fa-solid fa-chart-simple text-cyan-400"></i>ڕاپرسی و دەنگدانا لایفێ</h2>
+                            <button type="button" id="poll-reset-btn" class="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 text-xs font-bold">سفرکرنا دەنگان</button>
+                        </div>
+                        <input id="poll-question-input" type="text" value="باشترین باژێرێ گەشتیاری ل کوردستانێ کێژکە؟" class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-white/10 text-sm sm:text-base font-bold text-white focus:outline-none focus:border-cyan-400">
+                        <div id="poll-bars-container" class="space-y-3"></div>
+                        <p class="text-xs text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 rounded-xl py-2 px-3">بەژداربوو دشێن ژمارە <b>1</b>، <b>2</b>، <b>3</b>، یان <b>4</b> د چاتا لایفێدا بنڤیسن!</p>
+                    </section>
+
+                    <!-- GAME 7: EMOJI GUESS -->
+                    <section id="panel-emoji" class="game-panel hidden glass rounded-3xl p-5 md:p-7 space-y-5">
+                        <div class="flex items-center justify-between">
+                            <span id="emoji-cat" class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">کەلتوور</span>
+                            <span class="text-xs font-bold text-amber-400">خال: <span id="emoji-score">0</span></span>
+                        </div>
+                        <div class="max-w-lg mx-auto text-center space-y-4">
+                            <div class="p-7 rounded-3xl glass border border-amber-500/30">
+                                <p class="text-xs text-slate-400 mb-3">ئەڤ ئیمۆجیانە چ نیشان ددەن؟</p>
+                                <p id="emoji-display" class="text-5xl sm:text-6xl py-2 tracking-widest"></p>
+                            </div>
+                            <input id="emoji-input" type="text" placeholder="بەرسڤێ بنڤیسە..." class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-white/15 text-center text-base font-bold text-white placeholder-slate-500 focus:outline-none focus:border-amber-400">
+                            <div class="flex gap-3">
+                                <button type="button" id="emoji-check-btn" class="flex-1 btn-primary py-3 rounded-2xl text-sm font-bold text-white">پشکنین</button>
+                                <button type="button" id="emoji-next-btn" class="px-6 py-3 rounded-2xl glass text-sm font-bold text-slate-300 hover:bg-white/10">تێپەڕاندن</button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- GAME 8: GUESS THE NUMBER -->
+                    <section id="panel-number" class="game-panel hidden glass rounded-3xl p-5 md:p-7 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 class="text-lg font-black text-white flex items-center gap-2"><i class="fa-solid fa-hashtag text-pink-400"></i>ژمارەیا نهێنی (1 هەتا 100)</h2>
+                            <button type="button" id="num-reset-btn" class="px-4 py-1.5 rounded-xl bg-purple-600/25 border border-purple-500/40 text-purple-200 text-xs font-bold">ژمارەیا نوی</button>
+                        </div>
+                        <div class="max-w-lg mx-auto text-center space-y-4">
+                            <div class="p-6 rounded-3xl glass border border-pink-500/30 space-y-2">
+                                <p id="num-hint" class="text-2xl font-black text-pink-300">ژمارەیەکێ د ناڤبەرا 1 و 100 بنڤیسە!</p>
+                                <p class="text-xs text-slate-400">هەولدانا گشتی: <span id="num-attempts" class="font-bold text-white">0</span></p>
+                            </div>
+                            <div class="flex gap-2">
+                                <input id="num-input" type="number" min="1" max="100" placeholder="1 - 100" class="flex-1 px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-white/15 text-center text-lg font-black text-white focus:outline-none focus:border-pink-400" dir="ltr">
+                                <button type="button" id="num-guess-btn" class="btn-primary px-7 py-3.5 rounded-2xl text-sm font-bold text-white">پێشبینی</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ============================= -->
+                <!-- SECTION 2: LIVE OVERLAYS STUDIO -->
+                <!-- ============================= -->
+                <div id="section-overlays" class="main-section hidden space-y-5">
+                    <div class="glass rounded-3xl p-5 md:p-6 space-y-5">
+                        <div>
+                            <h2 class="text-xl font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-layer-group text-cyan-400"></i>
+                                ئۆڤەرلەیێن لایفێ (OBS / TikTok Live Studio)
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-1">ئۆڤەرلەیەکی هەلبژێرە، قەبارێ وی بگۆهۆڕە، و بەستەری کۆپی بکە بۆ OBS یان TikTok Live Studio.</p>
+                        </div>
+
+                        <!-- 5 Overlay Selector -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+                            <button type="button" data-overlay="leaderboard" class="overlay-type-btn py-3 px-2 rounded-2xl text-xs font-bold border transition bg-cyan-500/20 border-cyan-400 text-cyan-200">باشترین یاریکەر</button>
+                            <button type="button" data-overlay="lobby" class="overlay-type-btn py-3 px-2 rounded-2xl text-xs font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5">لیستا بەژداربوویان</button>
+                            <button type="button" data-overlay="winner" class="overlay-type-btn py-3 px-2 rounded-2xl text-xs font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5">ئاگەهداریا براوەی</button>
+                            <button type="button" data-overlay="poll" class="overlay-type-btn py-3 px-2 rounded-2xl text-xs font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5">ئەنجامێن دەنگدانێ</button>
+                            <button type="button" data-overlay="goal" class="overlay-type-btn py-3 px-2 rounded-2xl text-xs font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5">ئارمانجا لایفێ</button>
+                        </div>
+
+                        <!-- Preview Background Switcher -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-bold text-slate-300">پاشبنەما:</span>
+                            <button type="button" data-bg="checkerboard" class="ov-bg-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-cyan-400 bg-cyan-500/20 text-cyan-200">شەفاف</button>
+                            <button type="button" data-bg="chroma-bg" class="ov-bg-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-white/10 glass text-emerald-300">کڕۆما کەسک</button>
+                            <button type="button" data-bg="dark-bg" class="ov-bg-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-white/10 glass text-slate-300">تاریک</button>
+                        </div>
+
+                        <!-- Preview Stage -->
+                        <div id="overlay-preview-stage" class="checkerboard rounded-3xl min-h-[240px] p-6 flex items-center justify-center border border-white/15 overflow-hidden">
+                            <div id="overlay-preview-content" class="w-full max-w-lg transition-transform duration-150"></div>
+                        </div>
+
+                        <!-- Customization Controls -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="glass-card rounded-2xl p-4 space-y-2">
+                                <div class="flex justify-between text-xs font-bold">
+                                    <span>قەبارە (Scale)</span>
+                                    <span id="ov-scale-val" class="text-cyan-400">100%</span>
+                                </div>
+                                <input id="ov-scale-slider" type="range" min="60" max="140" value="100" class="w-full accent-cyan-400">
+                            </div>
+                            <div class="glass-card rounded-2xl p-4 space-y-2">
+                                <label for="ov-goal-title" class="block text-xs font-bold">ناڤێ ئارمانجێ</label>
+                                <input id="ov-goal-title" type="text" value="ئارمانجا لایفێ" class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white">
+                            </div>
+                            <div class="glass-card rounded-2xl p-4 space-y-2">
+                                <label for="ov-goal-input" class="block text-xs font-bold">ئارمانج (خال)</label>
+                                <input id="ov-goal-input" type="number" min="10" max="10000" value="500" class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-white/10 text-xs text-white" dir="ltr">
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap gap-3">
+                            <button type="button" id="copy-overlay-url-btn" class="flex-1 btn-emerald py-3 px-5 rounded-2xl text-sm font-bold text-white flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-copy"></i> کۆپیکرنا بەستەری ئۆڤەرلەی
+                            </button>
+                            <button type="button" id="open-standalone-ov-btn" class="flex-1 btn-primary py-3 px-5 rounded-2xl text-sm font-bold text-white flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-up-right-from-square"></i> ڤەکرنا ئۆڤەرلەیێ ب تەنێ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================= -->
+                <!-- SECTION 3: PLATFORMS & CONNECTIONS -->
+                <!-- ============================= -->
+                <div id="section-platforms" class="main-section hidden space-y-5">
+                    <div class="glass rounded-3xl p-5 md:p-6 space-y-5">
+                        <div>
+                            <h2 class="text-xl font-black text-white flex items-center gap-2">
+                                <i class="fa-solid fa-plug text-emerald-400"></i>
+                                گرێدان (TikTok / Kick / Twitch)
+                            </h2>
+                            <p class="text-xs text-slate-400 mt-1">کۆمێنتێن هەر سێ پلاتفۆرمان ب ڕێکا WebSocket Bridge یێ لۆکاڵ دگەهنە یاری، لۆبی و ئۆڤەرلەیان.</p>
+                        </div>
+
+                        <div>
+                            <label for="bridge-ws-url" class="block text-xs font-bold text-slate-300 mb-1.5">ناڤنیشانێ WebSocket Bridge</label>
+                            <input id="bridge-ws-url" type="text" value="ws://localhost:8080" class="w-full px-4 py-3 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white focus:outline-none focus:border-cyan-400" dir="ltr">
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- TikTok -->
+                            <div class="glass-card rounded-2xl p-5 space-y-4 border-t-2 border-t-pink-500">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <i class="fa-brands fa-tiktok text-2xl text-pink-400"></i>
+                                        <span class="font-black text-white">TikTok Live</span>
+                                    </div>
+                                    <span id="status-tiktok" class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">گرێدای نینە</span>
+                                </div>
+                                <input id="input-tiktok" type="text" placeholder="@username" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white focus:outline-none focus:border-pink-400" dir="ltr">
+                                <button type="button" data-connect="tiktok" class="platform-connect-btn w-full py-2.5 rounded-xl bg-pink-600/80 hover:bg-pink-500 text-white text-xs font-bold">گرێدان / ڤەکرن</button>
+                            </div>
+                            <!-- Kick -->
+                            <div class="glass-card rounded-2xl p-5 space-y-4 border-t-2 border-t-emerald-500">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 font-black flex items-center justify-center">K</span>
+                                        <span class="font-black text-white">Kick</span>
+                                    </div>
+                                    <span id="status-kick" class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">گرێدای نینە</span>
+                                </div>
+                                <input id="input-kick" type="text" placeholder="channel_name" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400" dir="ltr">
+                                <button type="button" data-connect="kick" class="platform-connect-btn w-full py-2.5 rounded-xl bg-emerald-600/80 hover:bg-emerald-500 text-white text-xs font-bold">گرێدان / ڤەکرن</button>
+                            </div>
+                            <!-- Twitch -->
+                            <div class="glass-card rounded-2xl p-5 space-y-4 border-t-2 border-t-purple-500">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <i class="fa-brands fa-twitch text-2xl text-purple-400"></i>
+                                        <span class="font-black text-white">Twitch</span>
+                                    </div>
+                                    <span id="status-twitch" class="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold">گرێدای نینە</span>
+                                </div>
+                                <input id="input-twitch" type="text" placeholder="twitch_channel" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white focus:outline-none focus:border-purple-400" dir="ltr">
+                                <button type="button" data-connect="twitch" class="platform-connect-btn w-full py-2.5 rounded-xl bg-purple-600/80 hover:bg-purple-500 text-white text-xs font-bold">گرێدان / ڤەکرن</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================= -->
+                <!-- SECTION 4: SCOREBOARD         -->
+                <!-- ============================= -->
+                <div id="section-scoreboard" class="main-section hidden space-y-5">
+                    <div class="glass rounded-3xl p-5 md:p-7 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h2 class="text-xl font-black text-white flex items-center gap-2"><i class="fa-solid fa-trophy text-amber-400"></i>خالێن یاریکەران</h2>
+                                <p class="text-xs text-slate-400 mt-1">ب شێوێ ئۆتۆماتیکی دهێتە پاراستن</p>
+                            </div>
+                            <button type="button" id="score-reset-btn" class="px-4 py-2 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/30 hover:bg-rose-500/30 text-xs font-bold">سفرکرنا هەمی خالان</button>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2.5">
+                            <input id="new-player-name" type="text" placeholder="ناڤێ یاریکەری یان تیمی بنڤیسە..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-sm text-white focus:outline-none focus:border-purple-400">
+                            <button type="button" id="add-player-btn" class="btn-emerald px-6 py-2.5 rounded-xl text-sm font-bold text-white"><i class="fa-solid fa-plus ml-1"></i>زێدەکرن</button>
+                        </div>
+                        <div id="scoreboard-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Dock: Live Chat & Simulator -->
+            <aside class="w-full xl:w-[340px] glass border-t xl:border-t-0 xl:border-r border-white/10 flex flex-col shrink-0">
+                <div class="p-4 border-b border-white/10 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-rose-500 to-purple-600 flex items-center justify-center text-white text-sm">
+                            <i class="fa-solid fa-comments"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-sm text-white leading-none">چاتا لایفێ</h3>
+                            <p class="text-[10px] text-slate-400 mt-0.5">TikTok • Kick • Twitch</p>
+                        </div>
+                    </div>
+                    <button type="button" id="clear-chat-btn" class="w-8 h-8 rounded-lg glass text-slate-400 hover:text-rose-400 text-xs flex items-center justify-center"><i class="fa-solid fa-trash"></i></button>
+                </div>
+
+                <div id="live-chat-feed" class="flex-1 overflow-y-auto p-3.5 space-y-2 min-h-[180px] max-h-[280px] xl:max-h-[430px]">
+                    <div class="text-center py-8 text-xs text-slate-500">هێشتا چ کۆمێنت نەهاتینە.<br>پلاتفۆرمێ گرێبدە یان تاقیکرنا خوارێ بکاربینە!</div>
+                </div>
+
+                <!-- Test Simulator -->
+                <div class="p-3.5 border-t border-white/10 bg-slate-950/80 space-y-2.5 mt-auto">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-amber-400"><i class="fa-solid fa-flask ml-1"></i>تاقیکرنا لایفێ</span>
+                        <select id="sim-platform" class="bg-slate-900 border border-white/15 rounded-lg px-2 py-1 text-[11px] font-bold text-white focus:outline-none">
+                            <option value="tiktok">TikTok</option>
+                            <option value="kick">Kick</option>
+                            <option value="twitch">Twitch</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" data-sim="join" class="sim-quick-btn py-2 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-[11px] font-bold">join</button>
+                        <button type="button" data-sim="1" class="sim-quick-btn py-2 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-[11px] font-bold">1</button>
+                        <button type="button" data-sim="kurdistan" class="sim-quick-btn py-2 rounded-lg bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-[11px] font-bold">kurdistan</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <button type="button" id="sim-correct-btn" class="py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">بەرسڤا ڕاست</button>
+                        <button type="button" id="sim-normal-btn" class="py-2 rounded-lg bg-white/5 border border-white/10 text-slate-300 text-[11px] font-bold">کۆمێنتا ئاسایی</button>
+                    </div>
+                    <input id="sim-username" type="text" value="karwan_kurd" placeholder="ناڤێ تاقیکرنێ" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-purple-400" dir="ltr">
+                    <div class="flex gap-1.5">
+                        <input id="sim-comment" type="text" placeholder="کۆمێنت بنڤیسە..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400">
+                        <button type="button" id="sim-send-btn" class="px-4 py-2 rounded-xl btn-primary text-xs font-bold text-white shrink-0"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // Safe Storage
+            function readStorage(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    return raw ? JSON.parse(raw) : fallback;
+                } catch (e) { return fallback; }
+            }
+            function writeStorage(key, val) {
+                try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+            }
+
+            // Web Audio API Sound Effects
+            let soundEnabled = true;
+            let audioCtx = null;
+            function playTone(freq, type, dur, vol) {
+                if (!soundEnabled) return;
+                try {
+                    if (!audioCtx) {
+                        const Ctx = window.AudioContext || window.webkitAudioContext;
+                        if (!Ctx) return;
+                        audioCtx = new Ctx();
+                    }
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = type || 'sine';
+                    o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    g.gain.setValueAtTime(vol || 0.05, audioCtx.currentTime);
+                    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.12));
+                    o.connect(g); g.connect(audioCtx.destination);
+                    o.start(); o.stop(audioCtx.currentTime + (dur || 0.12));
+                } catch (e) {}
+            }
+            function playClick() { playTone(460, 'sine', 0.06, 0.04); }
+            function playJoin() { playTone(587, 'sine', 0.08, 0.05); setTimeout(function () { playTone(880, 'sine', 0.1, 0.05); }, 65); }
+            function playSuccess() {
+                playTone(523, 'triangle', 0.1, 0.07);
+                setTimeout(function () { playTone(659, 'triangle', 0.12, 0.07); }, 80);
+                setTimeout(function () { playTone(784, 'triangle', 0.2, 0.07); }, 160);
+            }
+            function playError() { playTone(200, 'sawtooth', 0.16, 0.05); }
+
+            // Toast & Winner Alert
+            let toastTimer = null;
+            function showToast(msg, isError) {
+                const t = document.getElementById('toast');
+                document.getElementById('toast-msg').textContent = msg;
+                document.getElementById('toast-icon').className = isError ? 'fa-solid fa-circle-xmark text-rose-400 shrink-0' : 'fa-solid fa-circle-check text-emerald-400 shrink-0';
+                t.classList.remove('opacity-0'); t.classList.add('opacity-100');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () { t.classList.remove('opacity-100'); t.classList.add('opacity-0'); }, 2400);
+            }
+            let lastWinner = { name: '—', points: '+0 خال', subtitle: 'هێشتا براوە نینە' };
+            let winnerTimer = null;
+            function showWinnerOverlay(name, ptsText, subtitle) {
+                lastWinner = { name: name, points: ptsText || '', subtitle: subtitle || 'ئافەرین!' };
+                const ov = document.getElementById('winner-overlay');
+                document.getElementById('winner-overlay-name').textContent = name;
+                document.getElementById('winner-overlay-points').textContent = ptsText || '';
+                document.getElementById('winner-overlay-subtitle').textContent = subtitle || 'ئافەرین!';
+                ov.classList.remove('hidden', 'pointer-events-none');
+                ov.classList.add('flex', 'pointer-events-auto');
+                clearTimeout(winnerTimer);
+                winnerTimer = setTimeout(hideWinnerOverlay, 2600);
+                renderOverlayPreview();
+            }
+            function hideWinnerOverlay() {
+                const ov = document.getElementById('winner-overlay');
+                ov.classList.add('hidden', 'pointer-events-none');
+                ov.classList.remove('flex', 'pointer-events-auto');
+            }
+
+            // Platform badges
+            function platformBadgeHTML(plat) {
+                if (plat === 'kick') return '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-black">KICK</span>';
+                if (plat === 'twitch') return '<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-black"><i class="fa-brands fa-twitch"></i></span>';
+                return '<span class="px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 text-[10px] font-black"><i class="fa-brands fa-tiktok"></i></span>';
+            }
+
+            // Global State
+            let activeGame = 'quiz';
+            let activeOverlayType = 'leaderboard';
+            let overlayScale = 100;
+            let overlayGoalTitle = 'ئارمانجا لایفێ';
+            let overlayGoal = 500;
+
+            // ========================
+            // GLOBAL LIVE JOIN LOBBY
+            // ========================
+            let lobbyPlayers = []; // [{ username, platform }]
+            let gameStarted = false;
+            let onlyJoinedCanAnswer = true;
+            const JOIN_KEYWORDS = ['join', '!join', '1', 'kurdistan', 'کوردستان', 'بەژدار'];
+
+            function isJoinKeyword(text) {
+                const t = String(text || '').trim().toLowerCase();
+                return JOIN_KEYWORDS.indexOf(t) !== -1;
+            }
+            function isPlayerInLobby(username) {
+                const u = String(username || '').toLowerCase();
+                return lobbyPlayers.some(function (p) { return p.username.toLowerCase() === u; });
+            }
+            function addPlayerToLobby(username, platform) {
+                const clean = String(username || '').replace(/^@/, '').trim();
+                if (!clean || isPlayerInLobby(clean)) return false;
+                lobbyPlayers.push({ username: clean, platform: platform || 'tiktok' });
+                playJoin();
+                renderLobby();
+                renderOverlayPreview();
+                return true;
+            }
+            function renderLobby() {
+                document.getElementById('lobby-count').textContent = String(lobbyPlayers.length);
+                const list = document.getElementById('lobby-players-list');
+                list.innerHTML = '';
+                if (!lobbyPlayers.length) {
+                    list.innerHTML = '<span class="text-xs text-slate-500">هێشتا چ بینەر نەهاتینە د لۆبیدا...</span>';
+                } else {
+                    lobbyPlayers.forEach(function (p, i) {
+                        const chip = document.createElement('div');
+                        chip.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 border border-cyan-500/30 text-xs font-bold text-white';
+                        chip.innerHTML = platformBadgeHTML(p.platform) + '<span>@' + p.username + '</span>';
+                        const rm = document.createElement('button');
+                        rm.type = 'button';
+                        rm.className = 'text-slate-400 hover:text-rose-400 mr-1';
+                        rm.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                        rm.addEventListener('click', function () {
+                            lobbyPlayers.splice(i, 1);
+                            renderLobby(); renderOverlayPreview();
+                        });
+                        chip.appendChild(rm);
+                        list.appendChild(chip);
+                    });
+                }
+
+                const badge = document.getElementById('lobby-state-badge');
+                const icon = document.getElementById('lobby-status-icon');
+                const hint = document.getElementById('lobby-hint-text');
+                if (gameStarted) {
+                    badge.textContent = 'یاری یا چالاکە';
+                    badge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold';
+                    icon.className = 'w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xl shrink-0';
+                    icon.innerHTML = '<i class="fa-solid fa-gamepad"></i>';
+                    hint.className = 'text-[11px] font-bold text-emerald-300';
+                    hint.innerHTML = '<i class="fa-solid fa-circle-check ml-1"></i>یاری دەستپێکر! نوکە یاریکەر دشێن ب کۆمێنتێ یاری بکەن.';
+                } else {
+                    badge.textContent = 'چاڤەڕێیا دەستپێکرنێ';
+                    badge.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-bold';
+                    icon.className = 'w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl shrink-0';
+                    icon.innerHTML = '<i class="fa-solid fa-hourglass-half"></i>';
+                    hint.className = 'text-[11px] font-bold text-amber-300';
+                    hint.innerHTML = '<i class="fa-solid fa-circle-info ml-1"></i>یاری د لۆبیدایە — کرتە ل «دەستپێکرنا یاریێ» بکە دا دەستپێبکەت.';
+                }
+            }
+
+            // Navigation
+            function switchSection(sec) {
+                playClick();
+                document.querySelectorAll('.main-section').forEach(function (el) { el.classList.add('hidden'); });
+                const target = document.getElementById('section-' + sec);
+                if (target) target.classList.remove('hidden');
+                document.querySelectorAll('.main-nav-btn').forEach(function (btn) {
+                    btn.className = btn.getAttribute('data-section') === sec
+                        ? 'main-nav-btn flex items-center justify-center xl:justify-start gap-2.5 px-3.5 py-3 rounded-2xl text-xs sm:text-sm font-bold border transition bg-rose-600/20 border-rose-500/50 text-rose-200'
+                        : 'main-nav-btn flex items-center justify-center xl:justify-start gap-2.5 px-3.5 py-3 rounded-2xl text-xs sm:text-sm font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5';
+                });
+                if (sec === 'overlays') renderOverlayPreview();
+                if (sec === 'scoreboard') renderScoreboard();
+            }
+
+            function switchGame(g) {
+                activeGame = g;
+                playClick();
+                document.querySelectorAll('.game-panel').forEach(function (el) { el.classList.add('hidden'); });
+                const target = document.getElementById('panel-' + g);
+                if (target) target.classList.remove('hidden');
+                document.querySelectorAll('.game-tab').forEach(function (btn) {
+                    btn.className = btn.getAttribute('data-game') === g
+                        ? 'game-tab flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold border transition bg-purple-600/25 border-purple-500/50 text-purple-200'
+                        : 'game-tab flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5';
+                });
+                if (g === 'wheel') drawWheel();
+            }
+
+            // ========================
+            // SCOREBOARD
+            // ========================
+            let players = readStorage('badini_players', [
+                { id: 1, name: 'تیمێ شێران', score: 30 },
+                { id: 2, name: 'تیمێ بازان', score: 20 }
+            ]);
+            function savePlayers() { writeStorage('badini_players', players); }
+            function addPointsToViewer(username, pts, reason) {
+                const clean = String(username || '').replace(/^@/, '').trim();
+                if (!clean) return;
+                const found = players.find(function (p) { return p.name.toLowerCase() === clean.toLowerCase(); });
+                if (found) found.score += pts;
+                else players.push({ id: Date.now() + Math.floor(Math.random() * 1000), name: clean, score: pts });
+                savePlayers(); renderScoreboard(); renderOverlayPreview();
+                showWinnerOverlay('@' + clean, '+' + pts + ' خال', reason || 'بەرسڤا ڕاست!');
+            }
+            function renderScoreboard() {
+                const list = document.getElementById('scoreboard-list');
+                const sorted = players.slice().sort(function (a, b) { return b.score - a.score; });
+                list.innerHTML = '';
+                sorted.forEach(function (p, idx) {
+                    const card = document.createElement('div');
+                    card.className = 'glass-card rounded-2xl p-4 flex items-center justify-between gap-2';
+                    card.innerHTML = '<div class="flex items-center gap-3 min-w-0">' +
+                        '<div class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-sm ' + (idx === 0 ? 'bg-amber-500/25 text-amber-300 border border-amber-500/40' : 'bg-white/5 text-slate-300') + '">' + (idx === 0 ? '<i class="fa-solid fa-crown"></i>' : (idx + 1)) + '</div>' +
+                        '<div class="min-w-0"><p class="font-bold text-white truncate">' + p.name + '</p><p class="text-xs text-cyan-400 font-semibold">' + p.score + ' خال</p></div></div>';
+                    const btns = document.createElement('div'); btns.className = 'flex items-center gap-1 shrink-0';
+                    const mBtn = document.createElement('button'); mBtn.type = 'button'; mBtn.className = 'w-8 h-8 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold'; mBtn.textContent = '-1';
+                    mBtn.addEventListener('click', function () { p.score--; savePlayers(); renderScoreboard(); renderOverlayPreview(); });
+                    const pBtn = document.createElement('button'); pBtn.type = 'button'; pBtn.className = 'w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold'; pBtn.textContent = '+1';
+                    pBtn.addEventListener('click', function () { p.score++; savePlayers(); renderScoreboard(); renderOverlayPreview(); });
+                    const dBtn = document.createElement('button'); dBtn.type = 'button'; dBtn.className = 'w-8 h-8 rounded-lg bg-white/5 text-slate-400 hover:text-rose-400 text-xs'; dBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    dBtn.addEventListener('click', function () { players = players.filter(function (x) { return x.id !== p.id; }); savePlayers(); renderScoreboard(); renderOverlayPreview(); });
+                    btns.appendChild(mBtn); btns.appendChild(pBtn); btns.appendChild(dBtn);
+                    card.appendChild(btns); list.appendChild(card);
+                });
+            }
+
+            // ========================
+            // 8 GAMES LOGIC
+            // ========================
+            // 1. QUIZ
+            const QUIZ_Q = [
+                { q: 'پایتەختێ هەرێما کوردستانێ کێژ باژێرە؟', options: ['دهۆک', 'هەولێر', 'سلێمانی', 'هەلەبجە'], ans: 1, cat: 'جوگرافیا' },
+                { q: 'چیایێ مەتین دکەڤیتە د سنوورێ کێژ پارێزگەهێ؟', options: ['هەولێر', 'سلێمانی', 'دهۆک', 'کەرکووک'], ans: 2, cat: 'کوردستان' },
+                { q: 'ئاڵایێ کوردستانێ ژ چەند ڕەنگان پێکدهێت؟', options: ['٣ ڕەنگ', '٤ ڕەنگ', '٥ ڕەنگ', '٢ ڕەنگ'], ans: 1, cat: 'گشتی' },
+                { q: 'پرا دەلال دکەڤیتە کێژ باژێرێ کوردستانێ؟', options: ['دهۆک', 'ئاکرێ', 'زاخۆ', 'سۆران'], ans: 2, cat: 'کوردستان' },
+                { q: 'باژێرێ ئاکرێ ب چ نێڤدارە؟', options: ['فێستیڤاڵا بەفرێ', 'نەورۆز و مەشخەلێن ئاگری', 'بیابان', 'دەریا'], ans: 1, cat: 'کوردستان' }
+            ];
+            let quizIdx = 0, quizScore = 0, quizStreak = 0, quizLocked = false;
+            function renderQuiz() {
+                if (quizIdx >= QUIZ_Q.length) quizIdx = 0;
+                const item = QUIZ_Q[quizIdx]; quizLocked = false;
+                document.getElementById('quiz-cat').textContent = item.cat;
+                document.getElementById('quiz-progress-text').textContent = 'پسیارا ' + (quizIdx + 1) + ' ژ ' + QUIZ_Q.length;
+                document.getElementById('quiz-streak').textContent = String(quizStreak);
+                document.getElementById('quiz-score').textContent = String(quizScore);
+                document.getElementById('quiz-question').textContent = item.q;
+                const opts = document.getElementById('quiz-options'); opts.innerHTML = '';
+                item.options.forEach(function (txt, i) {
+                    const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'quiz-opt-' + i;
+                    btn.className = 'w-full p-4 rounded-2xl glass border-2 border-white/10 hover:border-purple-400/70 text-right font-bold text-white flex items-center justify-between gap-2';
+                    btn.innerHTML = '<span>' + txt + '</span><span class="w-8 h-8 rounded-xl bg-white/10 text-xs font-black flex items-center justify-center">' + (i + 1) + '</span>';
+                    btn.addEventListener('click', function () { answerQuiz(i, null); });
+                    opts.appendChild(btn);
+                });
+            }
+            function answerQuiz(choice, liveUser) {
+                if (quizLocked) return; quizLocked = true;
+                const item = QUIZ_Q[quizIdx];
+                const cBtn = document.getElementById('quiz-opt-' + item.ans);
+                const pBtn = document.getElementById('quiz-opt-' + choice);
+                if (choice === item.ans) {
+                    playSuccess(); quizStreak++; quizScore += 10;
+                    if (cBtn) cBtn.classList.add('bg-emerald-500/30', 'border-emerald-400');
+                    if (liveUser) addPointsToViewer(liveUser, 10, 'بەرسڤا ڕاست د پسیارێدا!');
+                    else showToast('ئافەرین! بەرسڤا ڕاستە (+10 خال)');
+                } else {
+                    playError(); quizStreak = 0;
+                    if (pBtn) pBtn.classList.add('bg-rose-500/30', 'border-rose-400');
+                    if (cBtn) cBtn.classList.add('bg-emerald-500/30', 'border-emerald-400');
+                    showToast('بەرسڤ شاش بوو!', true);
+                }
+                document.getElementById('quiz-streak').textContent = String(quizStreak);
+                document.getElementById('quiz-score').textContent = String(quizScore);
+            }
+
+            // 2. SPY
+            const SPY_CATS = {
+                'خوارن': ['یاپراخ', 'کفتە', 'بریانی', 'شێخ مەحشی'],
+                'باژێر': ['دهۆک', 'ئاکرێ', 'هەولێر', 'زاخۆ'],
+                'وەرزش': ['تەپاپێ', 'باسکیتبۆڵ', 'مەلەڤانی', 'تێنس'],
+                'ئاژەڵ': ['شێر', 'گورگ', 'باز', 'ئەسپ']
+            };
+            let spyPlayers = ['ئاراس', 'هێمن', 'بێوار'];
+            let spyCat = 'خوارن', spyStarted = false, spyWord = '', spyIdx = -1, spyRev = {};
+            function renderSpy() {
+                const ce = document.getElementById('spy-categories'); ce.innerHTML = '';
+                Object.keys(SPY_CATS).forEach(function (c) {
+                    const b = document.createElement('button'); b.type = 'button';
+                    b.className = spyCat === c ? 'py-2 rounded-xl text-xs font-bold border bg-rose-500/25 border-rose-400 text-rose-200' : 'py-2 rounded-xl text-xs font-bold border glass border-white/10 text-slate-300';
+                    b.textContent = c; b.addEventListener('click', function () { spyCat = c; playClick(); renderSpy(); });
+                    ce.appendChild(b);
+                });
+                document.getElementById('spy-round-badge').textContent = spyStarted ? 'گەڕ یا چالاکە' : 'ئامادەکاری';
+                const g = document.getElementById('spy-players-grid'); g.innerHTML = '';
+                spyPlayers.forEach(function (name, i) {
+                    const card = document.createElement('div'); card.className = 'glass-card rounded-2xl p-4 space-y-2.5';
+                    const top = document.createElement('div'); top.className = 'flex justify-between items-center';
+                    top.innerHTML = '<span class="font-bold text-white truncate">' + name + '</span>';
+                    const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'text-slate-400 hover:text-rose-400 text-xs'; rm.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                    rm.addEventListener('click', function () { spyPlayers.splice(i, 1); spyStarted = false; spyRev = {}; renderSpy(); });
+                    top.appendChild(rm);
+                    const rb = document.createElement('button'); rb.type = 'button';
+                    if (!spyStarted) { rb.className = 'w-full py-2 rounded-xl bg-white/5 text-slate-400 text-xs font-bold'; rb.textContent = 'گەڕێ دەستپێبکە'; }
+                    else if (spyRev[i]) {
+                        const isS = i === spyIdx;
+                        rb.className = isS ? 'w-full py-2.5 rounded-xl bg-rose-500/30 border border-rose-400 text-rose-100 text-xs font-black' : 'w-full py-2.5 rounded-xl bg-emerald-500/30 border border-emerald-400 text-emerald-100 text-xs font-black';
+                        rb.textContent = isS ? '🕵️ تۆ جاسوسی!' : 'هاولاتی: ' + spyWord;
+                    } else {
+                        rb.className = 'w-full py-2.5 rounded-xl bg-purple-600/25 border border-purple-400/40 text-purple-200 text-xs font-bold';
+                        rb.textContent = 'بکرتێنە بۆ دیتنا ڕۆڵی';
+                    }
+                    rb.addEventListener('click', function () { if (!spyStarted) return; spyRev[i] = !spyRev[i]; playClick(); renderSpy(); });
+                    card.appendChild(top); card.appendChild(rb); g.appendChild(card);
+                });
+            }
+
+            // 3. WHEEL
+            const DEF_WHEEL = ['پسیارەکێ بێژە', 'جەزا', 'خالەکێ زێدە بکە', 'سروودەکێ بێژە', '٢ خالێن زێدە'];
+            const W_COLORS = ['#e11d48', '#7c3aed', '#0891b2', '#059669', '#d97706', '#4f46e5'];
+            let wheelItems = readStorage('badini_wheel_items', DEF_WHEEL);
+            let wheelAngle = 0, isSpinning = false;
+            function drawWheel() {
+                const c = document.getElementById('wheel-canvas'); if (!c) return;
+                const ctx = c.getContext('2d'), cx = c.width / 2, cy = c.height / 2, r = cx - 4;
+                ctx.clearRect(0, 0, c.width, c.height);
+                if (!wheelItems.length) return;
+                const arc = (2 * Math.PI) / wheelItems.length;
+                wheelItems.forEach(function (txt, i) {
+                    const s = wheelAngle + i * arc;
+                    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, s, s + arc);
+                    ctx.fillStyle = W_COLORS[i % W_COLORS.length]; ctx.fill();
+                    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 2; ctx.stroke();
+                    ctx.save(); ctx.translate(cx, cy); ctx.rotate(s + arc / 2); ctx.textAlign = 'right';
+                    ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Vazirmatn, sans-serif';
+                    ctx.fillText(txt.length > 15 ? txt.slice(0, 14) + '…' : txt, r - 14, 5); ctx.restore();
+                });
+                ctx.beginPath(); ctx.arc(cx, cy, 18, 0, 2 * Math.PI); ctx.fillStyle = '#07090f'; ctx.fill();
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+            }
+            function renderWheelList() {
+                document.getElementById('wheel-count').textContent = String(wheelItems.length);
+                const list = document.getElementById('wheel-items-list'); list.innerHTML = '';
+                wheelItems.forEach(function (it, i) {
+                    const row = document.createElement('div'); row.className = 'flex justify-between items-center px-3 py-2 rounded-xl glass text-sm text-white';
+                    row.innerHTML = '<span class="truncate">' + it + '</span>';
+                    const d = document.createElement('button'); d.type = 'button'; d.className = 'text-rose-400 text-xs'; d.innerHTML = '<i class="fa-solid fa-trash"></i>';
+                    d.addEventListener('click', function () { wheelItems.splice(i, 1); writeStorage('badini_wheel_items', wheelItems); renderWheelList(); });
+                    row.appendChild(d); list.appendChild(row);
+                });
+                drawWheel();
+            }
+            function spinWheel() {
+                if (isSpinning || wheelItems.length < 2) return; isSpinning = true;
+                const startT = performance.now(), startA = wheelAngle, extra = (6 + Math.random() * 4) * 2 * Math.PI;
+                function step(now) {
+                    const t = Math.min((now - startT) / 3000, 1);
+                    wheelAngle = startA + extra * (1 - Math.pow(1 - t, 3));
+                    drawWheel();
+                    if (t < 1) requestAnimationFrame(step);
+                    else {
+                        isSpinning = false;
+                        const arc = (2 * Math.PI) / wheelItems.length;
+                        const norm = (1.5 * Math.PI - (wheelAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+                        const win = wheelItems[Math.floor(norm / arc) % wheelItems.length];
+                        document.getElementById('wheel-result').textContent = 'ئەنجام: ' + win;
+                        playSuccess(); showWinnerOverlay(win, 'ئەنجامێ چەرخی', 'چەرخێ بەختی!');
+                    }
+                }
+                requestAnimationFrame(step);
+            }
+
+            // 4. SCRAMBLE
+            const SCR_WORDS = [
+                { word: 'کوردستان', hint: 'وەڵاتێ مە' }, { word: 'نەورۆز', hint: 'جەژنا کوردی' },
+                { word: 'دهۆک', hint: 'باژێرەک ل بادینان' }, { word: 'ئاکرێ', hint: 'پایتەختێ نەورۆزێ' },
+                { word: 'زاخۆ', hint: 'پرا دەلال' }
+            ];
+            let scrIdx = 0, scrScore = 0;
+            function renderScramble() {
+                if (scrIdx >= SCR_WORDS.length) scrIdx = 0;
+                const item = SCR_WORDS[scrIdx];
+                document.getElementById('scramble-progress').textContent = 'پەیڤا ' + (scrIdx + 1) + ' ژ ' + SCR_WORDS.length;
+                document.getElementById('scramble-score').textContent = String(scrScore);
+                document.getElementById('scramble-word-display').textContent = item.word.split('').sort(function () { return Math.random() - 0.5; }).join(' - ');
+                const h = document.getElementById('scramble-hint-text'); h.textContent = 'ڕێنیشاندەر: ' + item.hint; h.classList.add('hidden');
+                document.getElementById('scramble-input').value = '';
+            }
+            function checkScramble(liveTxt, liveUser) {
+                const val = (liveTxt !== null ? liveTxt : document.getElementById('scramble-input').value).trim();
+                if (val === SCR_WORDS[scrIdx].word) {
+                    scrScore += 10; playSuccess();
+                    if (liveUser) addPointsToViewer(liveUser, 10, 'پەیڤ ڕاست زانی!');
+                    else showToast('ئافەرین! (+10 خال)');
+                    scrIdx++; renderScramble(); return true;
+                } else if (liveTxt === null) { playError(); showToast('نە ڕاستە!', true); }
+                return false;
+            }
+
+            // 5. FAST TYPE
+            const FAST_WORDS = ['بژیت کوردستان', 'ئاکرێ پایتەختێ نەورۆزێ', 'سڵاڤ بۆ هەڤالان', 'پرا دەلال', 'یاریێن لایفێ'];
+            let fastIdx = 0, fastScore = 0;
+            function renderFastType() {
+                if (fastIdx >= FAST_WORDS.length) fastIdx = 0;
+                document.getElementById('fasttype-target').textContent = FAST_WORDS[fastIdx];
+                document.getElementById('fasttype-score').textContent = String(fastScore);
+                document.getElementById('fasttype-input').value = '';
+            }
+            function checkFastType(liveTxt, liveUser) {
+                const val = (liveTxt !== null ? liveTxt : document.getElementById('fasttype-input').value).trim();
+                if (val === FAST_WORDS[fastIdx]) {
+                    fastScore += 10; playSuccess();
+                    if (liveUser) addPointsToViewer(liveUser, 10, 'خێراترین نڤیسین!');
+                    else showToast('دەستخۆش! (+10 خال)');
+                    fastIdx++; renderFastType(); return true;
+                }
+                return false;
+            }
+
+            // 6. POLL
+            let pollOptions = [
+                { label: 'دهۆک', votes: 4 }, { label: 'ئاکرێ', votes: 7 },
+                { label: 'هەولێر', votes: 5 }, { label: 'زاخۆ', votes: 3 }
+            ];
+            function renderPoll() {
+                const total = pollOptions.reduce(function (s, o) { return s + o.votes; }, 0) || 1;
+                const c = document.getElementById('poll-bars-container'); c.innerHTML = '';
+                pollOptions.forEach(function (opt, i) {
+                    const pct = Math.round((opt.votes / total) * 100);
+                    const row = document.createElement('button'); row.type = 'button';
+                    row.className = 'w-full text-right glass-card rounded-2xl p-3.5 space-y-2 hover:border-cyan-400/60';
+                    row.innerHTML = '<div class="flex justify-between text-sm font-bold text-white"><span>' + (i + 1) + '. ' + opt.label + '</span><span class="text-cyan-300">' + pct + '% (' + opt.votes + ')</span></div>' +
+                        '<div class="w-full h-3 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-l from-cyan-400 to-purple-500 transition-all duration-300" style="width:' + pct + '%"></div></div>';
+                    row.addEventListener('click', function () { opt.votes++; playClick(); renderPoll(); renderOverlayPreview(); });
+                    c.appendChild(row);
+                });
+            }
+
+            // 7. EMOJI
+            const EMOJI_Q = [
+                { e: '🔥🏔️🎉', a: 'نەورۆز', cat: 'کەلتوور' }, { e: '⚽🏆👑', a: 'تەپاپێ', cat: 'وەرزش' },
+                { e: '🍇🍃🍚', a: 'یاپراخ', cat: 'خوارن' }, { e: '🌉🌊', a: 'پرا دەلال', cat: 'باژێر' }
+            ];
+            let emojiIdx = 0, emojiScore = 0;
+            function renderEmoji() {
+                if (emojiIdx >= EMOJI_Q.length) emojiIdx = 0;
+                const it = EMOJI_Q[emojiIdx];
+                document.getElementById('emoji-cat').textContent = it.cat;
+                document.getElementById('emoji-display').textContent = it.e;
+                document.getElementById('emoji-score').textContent = String(emojiScore);
+                document.getElementById('emoji-input').value = '';
+            }
+            function checkEmoji(liveTxt, liveUser) {
+                const val = (liveTxt !== null ? liveTxt : document.getElementById('emoji-input').value).trim();
+                if (val === EMOJI_Q[emojiIdx].a) {
+                    emojiScore += 10; playSuccess();
+                    if (liveUser) addPointsToViewer(liveUser, 10, 'ئیمۆجی ڕاست زانی!');
+                    else showToast('ئافەرین! (+10 خال)');
+                    emojiIdx++; renderEmoji(); return true;
+                } else if (liveTxt === null) { playError(); showToast('نە ڕاستە!', true); }
+                return false;
+            }
+
+            // 8. NUMBER
+            let secretNumber = Math.floor(Math.random() * 100) + 1, numAttempts = 0;
+            function checkNumber(numVal, liveUser) {
+                const n = parseInt(numVal, 10); if (isNaN(n) || n < 1 || n > 100) return false;
+                numAttempts++; document.getElementById('num-attempts').textContent = String(numAttempts);
+                const hint = document.getElementById('num-hint');
+                if (n === secretNumber) {
+                    hint.textContent = '🎉 ڕاستە! ژمارە ' + secretNumber + ' بوو!';
+                    playSuccess();
+                    if (liveUser) addPointsToViewer(liveUser, 15, 'ژمارەیا نهێنی دۆزییەوە!');
+                    else showToast('ئافەرین! ژمارەیا نهێنی دۆزییەوە!');
+                    secretNumber = Math.floor(Math.random() * 100) + 1; numAttempts = 0; return true;
+                }
+                hint.textContent = n < secretNumber ? '⬆️ مەزنترە ژ ' + n : '⬇️ بچووکترە ژ ' + n;
+                return false;
+            }
+
+            // ========================
+            // OVERLAYS STUDIO
+            // ========================
+            function buildOverlayHTML(type) {
+                const sorted = players.slice().sort(function (a, b) { return b.score - a.score; }).slice(0, 3);
+                const totalPts = players.reduce(function (s, p) { return s + Math.max(0, p.score); }, 0);
+                if (type === 'leaderboard') {
+                    return '<div class="glass border-2 border-amber-400/50 rounded-3xl p-5 shadow-2xl space-y-3">' +
+                        '<h4 class="font-black text-amber-300 text-base flex items-center gap-2"><i class="fa-solid fa-crown"></i>باشترین یاریکەرێن لایفێ</h4>' +
+                        sorted.map(function (p, i) {
+                            return '<div class="flex justify-between items-center bg-white/5 rounded-xl px-4 py-2 text-sm font-bold text-white"><span>' + (i + 1) + '. ' + p.name + '</span><span class="text-cyan-300">' + p.score + ' خال</span></div>';
+                        }).join('') + '</div>';
+                }
+                if (type === 'lobby') {
+                    return '<div class="glass border-2 border-cyan-400/60 rounded-3xl p-5 shadow-2xl space-y-3">' +
+                        '<div class="flex justify-between items-center"><h4 class="font-black text-cyan-300 text-sm"><i class="fa-solid fa-users ml-1"></i>لیستا بەژداربوویان</h4><span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-200 text-xs font-black">' + lobbyPlayers.length + '</span></div>' +
+                        '<div class="flex flex-wrap gap-1.5">' +
+                        (lobbyPlayers.length ? lobbyPlayers.map(function (p) { return '<span class="px-2.5 py-1 rounded-full bg-white/10 text-white text-xs font-bold flex items-center gap-1">' + platformBadgeHTML(p.platform) + '@' + p.username + '</span>'; }).join('') : '<span class="text-xs text-slate-400">join / 1 / kurdistan بنڤیسە!</span>') +
+                        '</div></div>';
+                }
+                if (type === 'winner') {
+                    return '<div class="glass border-2 border-emerald-400/70 rounded-3xl px-6 py-5 text-center shadow-2xl">' +
+                        '<p class="text-xs font-bold text-emerald-300 mb-1">' + lastWinner.subtitle + '</p>' +
+                        '<h4 class="text-2xl font-black text-white">' + lastWinner.name + '</h4>' +
+                        '<p class="text-sm font-bold text-amber-400 mt-1">' + lastWinner.points + '</p></div>';
+                }
+                if (type === 'poll') {
+                    const t = pollOptions.reduce(function (s, o) { return s + o.votes; }, 0) || 1;
+                    return '<div class="glass border-2 border-cyan-400/60 rounded-3xl p-5 shadow-2xl space-y-2.5">' +
+                        '<h4 class="font-black text-cyan-300 text-sm">' + document.getElementById('poll-question-input').value + '</h4>' +
+                        pollOptions.map(function (o, i) {
+                            const pct = Math.round((o.votes / t) * 100);
+                            return '<div class="space-y-1"><div class="flex justify-between text-xs font-bold text-white"><span>' + (i + 1) + '. ' + o.label + '</span><span>' + pct + '%</span></div><div class="h-2.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-l from-cyan-400 to-purple-500" style="width:' + pct + '%"></div></div></div>';
+                        }).join('') + '</div>';
+                }
+                const pct = Math.min(100, Math.round((totalPts / (overlayGoal || 1)) * 100));
+                return '<div class="glass border-2 border-emerald-400/60 rounded-3xl p-5 shadow-2xl space-y-2.5">' +
+                    '<div class="flex justify-between items-center font-black text-sm"><span class="text-emerald-300"><i class="fa-solid fa-bullseye ml-1"></i>' + overlayGoalTitle + '</span><span class="text-white">' + totalPts + ' / ' + overlayGoal + '</span></div>' +
+                    '<div class="h-5 bg-white/10 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-l from-emerald-400 to-cyan-400 flex items-center justify-center text-[10px] font-black text-slate-950" style="width:' + Math.max(8, pct) + '%">' + pct + '%</div></div></div>';
+            }
+
+            function renderOverlayPreview() {
+                const html = buildOverlayHTML(activeOverlayType);
+                const prev = document.getElementById('overlay-preview-content');
+                if (prev) { prev.innerHTML = html; prev.style.transform = 'scale(' + (overlayScale / 100) + ')'; }
+                const sa = document.getElementById('standalone-overlay-content');
+                if (sa && !document.getElementById('standalone-overlay-root').classList.contains('hidden')) {
+                    sa.innerHTML = html; sa.style.transform = 'scale(' + (overlayScale / 100) + ')';
+                }
+            }
+            function openStandaloneOverlay(type, transparentMode, showExitBtn) {
+                activeOverlayType = type || activeOverlayType;
+                document.getElementById('app-shell').classList.add('hidden');
+                document.body.classList.remove('standalone-transparent', 'standalone-chroma');
+                if (transparentMode) document.body.classList.add('standalone-transparent');
+                const root = document.getElementById('standalone-overlay-root');
+                root.classList.remove('hidden'); root.classList.add('flex');
+                document.getElementById('exit-standalone-btn').classList.toggle('hidden', !showExitBtn);
+                renderOverlayPreview();
+            }
+            function closeStandaloneOverlay() {
+                document.getElementById('app-shell').classList.remove('hidden');
+                document.body.classList.remove('standalone-transparent', 'standalone-chroma');
+                const root = document.getElementById('standalone-overlay-root');
+                root.classList.add('hidden'); root.classList.remove('flex');
+            }
+
+            // ========================
+            // MULTI-PLATFORM WEBSOCKET
+            // ========================
+            const platformSockets = { tiktok: null, kick: null, twitch: null };
+            function updateGlobalConnBadge() {
+                const anyConnected = !!(platformSockets.tiktok || platformSockets.kick || platformSockets.twitch);
+                const dot = document.getElementById('global-conn-dot');
+                const txt = document.getElementById('global-conn-text');
+                const badge = document.getElementById('global-conn-badge');
+                if (anyConnected) {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping';
+                    txt.textContent = 'لایف یێ گرێدایە';
+                    badge.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl glass border border-emerald-500/40 text-xs font-bold text-emerald-300';
+                } else {
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+                    txt.textContent = 'گرێدای نینە';
+                    badge.className = 'flex items-center gap-2 px-3.5 py-2 rounded-xl glass border border-rose-500/35 text-xs font-bold text-rose-300 hover:bg-white/5 transition';
+                }
+            }
+            function setPlatformUI(plat, connected) {
+                const badge = document.getElementById('status-' + plat);
+                if (badge) {
+                    badge.textContent = connected ? 'لایف یێ گرێدایە' : 'گرێدای نینە';
+                    badge.className = connected ? 'px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold' : 'px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 text-[10px] font-bold';
+                }
+                updateGlobalConnBadge();
+            }
+            function togglePlatform(plat) {
+                if (platformSockets[plat]) {
+                    platformSockets[plat].close(); platformSockets[plat] = null;
+                    setPlatformUI(plat, false); showToast(plat.toUpperCase() + ' هاتە ڤەکرن'); return;
+                }
+                const user = document.getElementById('input-' + plat).value.trim().replace(/^@/, '');
+                const url = document.getElementById('bridge-ws-url').value.trim() || 'ws://localhost:8080';
+                if (!user) { showToast('هیڤیدارین ناڤێ کەناڵی بنڤیسە', true); return; }
+                document.getElementById('global-conn-text').textContent = 'دەستپێکرن...';
+                try {
+                    const ws = new WebSocket(url);
+                    ws.onopen = function () {
+                        ws.send(JSON.stringify({ action: 'connect', platform: plat, uniqueId: user }));
+                        setPlatformUI(plat, true); playSuccess();
+                        showToast('گرێدا ب ' + plat.toUpperCase() + ' @' + user);
+                    };
+                    ws.onmessage = function (ev) {
+                        try {
+                            const d = JSON.parse(ev.data);
+                            if (d.type === 'chat' && d.username && d.comment) processLiveComment(d.username, d.comment, d.platform || plat);
+                        } catch (e) {}
+                    };
+                    ws.onerror = function () { platformSockets[plat] = null; setPlatformUI(plat, false); showToast('نەشیا ب Bridge گرێبدەت', true); };
+                    ws.onclose = function () { platformSockets[plat] = null; setPlatformUI(plat, false); };
+                    platformSockets[plat] = ws;
+                } catch (e) { setPlatformUI(plat, false); showToast('هەڵە د گرێدانێدا', true); }
+            }
+
+            // ========================
+            // LIVE CHAT & AUTO-JOIN ROUTER
+            // ========================
+            function appendChat(username, comment, platform, kind) {
+                const feed = document.getElementById('live-chat-feed');
+                if (feed.children.length === 1 && feed.firstElementChild.classList.contains('text-center')) feed.innerHTML = '';
+                const div = document.createElement('div');
+                let cls = 'border-white/10 bg-white/5 text-slate-200';
+                if (kind === 'correct') cls = 'border-emerald-500/40 bg-emerald-500/15 text-emerald-200 font-bold';
+                if (kind === 'join') cls = 'border-cyan-500/40 bg-cyan-500/15 text-cyan-200 font-bold';
+                div.className = 'chat-msg px-3 py-2 rounded-xl border text-xs flex items-start gap-1.5 ' + cls;
+                div.innerHTML = platformBadgeHTML(platform) + '<span class="font-extrabold text-purple-300">@' + username + ':</span><span class="break-words">' + comment + '</span>';
+                feed.appendChild(div);
+                while (feed.children.length > 60) feed.removeChild(feed.firstChild);
+                feed.scrollTop = feed.scrollHeight;
+            }
+
+            function processLiveComment(rawUser, rawComment, platform) {
+                const username = String(rawUser || '').replace(/^@/, '').trim();
+                const comment = String(rawComment || '').trim();
+                const plat = platform || 'tiktok';
+                if (!username || !comment) return;
+
+                let kind = 'normal';
+
+                // 1) Auto-Join Lobby when game has NOT started yet (or when using explicit join keyword)
+                if (!gameStarted) {
+                    if (isJoinKeyword(comment)) {
+                        if (addPlayerToLobby(username, plat)) {
+                            kind = 'join';
+                            showToast('@' + username + ' هاتە د لۆبیدا!');
+                        }
+                    }
+                    appendChat(username, comment, plat, kind);
+                    return;
+                }
+
+                // 2) Game IS started: enforce "Only joined players can answer" toggle
+                if (onlyJoinedCanAnswer && !isPlayerInLobby(username)) {
+                    if (isJoinKeyword(comment)) {
+                        addPlayerToLobby(username, plat);
+                        appendChat(username, comment, plat, 'join');
+                    } else {
+                        appendChat(username, comment, plat, 'normal');
+                    }
+                    return;
+                }
+
+                // 3) Route answer to active game
+                if (activeGame === 'quiz' && !quizLocked) {
+                    const it = QUIZ_Q[quizIdx];
+                    const picked = ['1', '2', '3', '4'].indexOf(comment) !== -1 ? parseInt(comment, 10) - 1 : it.options.findIndex(function (o) { return o === comment; });
+                    if (picked === it.ans) {
+                        kind = 'correct'; appendChat(username, comment, plat, kind);
+                        answerQuiz(picked, username); return;
+                    }
+                } else if (activeGame === 'scramble' && checkScramble(comment, username)) kind = 'correct';
+                else if (activeGame === 'fasttype' && checkFastType(comment, username)) kind = 'correct';
+                else if (activeGame === 'poll' && ['1', '2', '3', '4'].indexOf(comment) !== -1) {
+                    pollOptions[parseInt(comment, 10) - 1].votes++; kind = 'join'; renderPoll(); renderOverlayPreview();
+                } else if (activeGame === 'emoji' && checkEmoji(comment, username)) kind = 'correct';
+                else if (activeGame === 'number' && /^\d+$/.test(comment) && checkNumber(comment, username)) kind = 'correct';
+
+                appendChat(username, comment, plat, kind);
+            }
+
+            // ========================
+            // BIND EVENTS & BOOT
+            // ========================
+            function bindEvents() {
+                document.getElementById('winner-overlay').addEventListener('click', hideWinnerOverlay);
+                document.getElementById('exit-standalone-btn').addEventListener('click', closeStandaloneOverlay);
+                document.getElementById('global-conn-badge').addEventListener('click', function () { switchSection('platforms'); });
+                document.getElementById('sound-toggle-btn').addEventListener('click', function () {
+                    soundEnabled = !soundEnabled;
+                    document.getElementById('sound-toggle-icon').className = soundEnabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark text-rose-400';
+                });
+
+                document.querySelectorAll('.main-nav-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () { switchSection(btn.getAttribute('data-section')); });
+                });
+                document.querySelectorAll('.game-tab').forEach(function (btn) {
+                    btn.addEventListener('click', function () { switchGame(btn.getAttribute('data-game')); });
+                });
+                document.querySelectorAll('.platform-connect-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () { togglePlatform(btn.getAttribute('data-connect')); });
+                });
+
+                // Lobby controls
+                document.getElementById('start-game-btn').addEventListener('click', function () {
+                    gameStarted = true; playSuccess(); renderLobby();
+                    showToast('یاری دەستپێکر! نوکە یاریکەر دشێن بەرسڤ بدەن.');
+                    // Auto-sync Spy & Wheel if lobby has players
+                    if (lobbyPlayers.length >= 2) {
+                        spyPlayers = lobbyPlayers.map(function (p) { return p.username; });
+                        renderSpy();
+                        wheelItems = lobbyPlayers.map(function (p) { return '@' + p.username; });
+                        renderWheelList();
+                    }
+                });
+                document.getElementById('reset-lobby-btn').addEventListener('click', function () {
+                    gameStarted = false; playClick(); renderLobby();
+                    showToast('یاری ڤەگەڕیا بۆ لۆبی.');
+                });
+                document.getElementById('clear-lobby-btn').addEventListener('click', function () {
+                    lobbyPlayers = []; gameStarted = false; playClick(); renderLobby(); renderOverlayPreview();
+                });
+                document.getElementById('only-joined-toggle').addEventListener('change', function (e) {
+                    onlyJoinedCanAnswer = e.target.checked;
+                });
+
+                // Overlays Studio
+                document.querySelectorAll('.overlay-type-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        activeOverlayType = btn.getAttribute('data-overlay');
+                        document.querySelectorAll('.overlay-type-btn').forEach(function (b) {
+                            b.className = b === btn
+                                ? 'overlay-type-btn py-3 px-2 rounded-2xl text-xs font-bold border transition bg-cyan-500/20 border-cyan-400 text-cyan-200'
+                                : 'overlay-type-btn py-3 px-2 rounded-2xl text-xs font-bold border transition glass border-white/10 text-slate-300 hover:bg-white/5';
+                        });
+                        playClick(); renderOverlayPreview();
+                    });
+                });
+                document.querySelectorAll('.ov-bg-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        document.getElementById('overlay-preview-stage').className = btn.getAttribute('data-bg') + ' rounded-3xl min-h-[240px] p-6 flex items-center justify-center border border-white/15 overflow-hidden';
+                        playClick();
+                    });
+                });
+                document.getElementById('ov-scale-slider').addEventListener('input', function (e) {
+                    overlayScale = parseInt(e.target.value, 10);
+                    document.getElementById('ov-scale-val').textContent = overlayScale + '%';
+                    renderOverlayPreview();
+                });
+                document.getElementById('ov-goal-title').addEventListener('input', function (e) {
+                    overlayGoalTitle = e.target.value || 'ئارمانجا لایفێ';
+                    renderOverlayPreview();
+                });
+                document.getElementById('ov-goal-input').addEventListener('input', function (e) {
+                    overlayGoal = parseInt(e.target.value, 10) || 500;
+                    renderOverlayPreview();
+                });
+                document.getElementById('copy-overlay-url-btn').addEventListener('click', function () {
+                    const url = window.location.origin + window.location.pathname + '?overlay=' + activeOverlayType + '&transparent=1';
+                    const ta = document.createElement('textarea');
+                    ta.value = url; document.body.appendChild(ta); ta.select();
+                    try { document.execCommand('copy'); showToast('بەستەرێ ئۆڤەرلەی هاتە کۆپیکرن!'); } catch (e) { showToast(url); }
+                    document.body.removeChild(ta);
+                });
+                document.getElementById('open-standalone-ov-btn').addEventListener('click', function () {
+                    openStandaloneOverlay(activeOverlayType, false, true);
+                });
+
+                // Games Buttons
+                document.getElementById('quiz-next-btn').addEventListener('click', function () { quizIdx++; renderQuiz(); });
+                document.getElementById('quiz-restart-btn').addEventListener('click', function () { quizIdx = 0; quizScore = 0; quizStreak = 0; renderQuiz(); });
+                document.getElementById('spy-add-btn').addEventListener('click', function () {
+                    const i = document.getElementById('spy-name-input'); if (!i.value.trim()) return;
+                    spyPlayers.push(i.value.trim()); i.value = ''; renderSpy();
+                });
+                document.getElementById('spy-sync-lobby-btn').addEventListener('click', function () {
+                    if (!lobbyPlayers.length) { showToast('لۆبی یا ڤالایە!', true); return; }
+                    spyPlayers = lobbyPlayers.map(function (p) { return p.username; });
+                    spyStarted = false; spyRev = {}; renderSpy(); showToast('یاریکەر ژ لۆبی هاتنە وەرگرتن!');
+                });
+                document.getElementById('spy-start-btn').addEventListener('click', function () {
+                    if (spyPlayers.length < 3) { showToast('کێمترین ٣ یاریکەر پێدڤینە!', true); return; }
+                    const w = SPY_CATS[spyCat]; spyWord = w[Math.floor(Math.random() * w.length)];
+                    spyIdx = Math.floor(Math.random() * spyPlayers.length); spyStarted = true; spyRev = {};
+                    document.getElementById('spy-result-box').classList.add('hidden'); playSuccess(); renderSpy();
+                });
+                document.getElementById('spy-reveal-all-btn').addEventListener('click', function () {
+                    if (!spyStarted) return;
+                    const b = document.getElementById('spy-result-box');
+                    b.innerHTML = '<p class="text-xs text-slate-200">جاسوس:</p><p class="text-2xl font-black text-rose-300">' + spyPlayers[spyIdx] + '</p><p class="text-xs text-emerald-300">پەیڤ: <b>' + spyWord + '</b></p>';
+                    b.classList.remove('hidden'); playSuccess();
+                });
+                document.getElementById('wheel-spin-btn').addEventListener('click', spinWheel);
+                document.getElementById('wheel-sync-lobby-btn').addEventListener('click', function () {
+                    if (!lobbyPlayers.length) { showToast('لۆبی یا ڤالایە!', true); return; }
+                    wheelItems = lobbyPlayers.map(function (p) { return '@' + p.username; });
+                    renderWheelList(); showToast('ناڤێن لۆبی هاتنە دانان د چەرخیدا!');
+                });
+                document.getElementById('wheel-add-btn').addEventListener('click', function () {
+                    const i = document.getElementById('wheel-new-item'); if (!i.value.trim()) return;
+                    wheelItems.push(i.value.trim()); i.value = ''; writeStorage('badini_wheel_items', wheelItems); renderWheelList();
+                });
+                document.getElementById('wheel-reset-btn').addEventListener('click', function () { wheelItems = DEF_WHEEL.slice(); writeStorage('badini_wheel_items', wheelItems); renderWheelList(); });
+                document.getElementById('scramble-hint-btn').addEventListener('click', function () { document.getElementById('scramble-hint-text').classList.toggle('hidden'); });
+                document.getElementById('scramble-check-btn').addEventListener('click', function () { checkScramble(null, null); });
+                document.getElementById('scramble-skip-btn').addEventListener('click', function () { scrIdx++; renderScramble(); });
+                document.getElementById('fasttype-check-btn').addEventListener('click', function () { checkFastType(null, null); });
+                document.getElementById('fasttype-next-btn').addEventListener('click', function () { fastIdx++; renderFastType(); });
+                document.getElementById('poll-reset-btn').addEventListener('click', function () { pollOptions.forEach(function (o) { o.votes = 0; }); renderPoll(); renderOverlayPreview(); });
+                document.getElementById('poll-question-input').addEventListener('input', renderOverlayPreview);
+                document.getElementById('emoji-check-btn').addEventListener('click', function () { checkEmoji(null, null); });
+                document.getElementById('emoji-next-btn').addEventListener('click', function () { emojiIdx++; renderEmoji(); });
+                document.getElementById('num-guess-btn').addEventListener('click', function () { checkNumber(document.getElementById('num-input').value, null); });
+                document.getElementById('num-reset-btn').addEventListener('click', function () {
+                    secretNumber = Math.floor(Math.random() * 100) + 1; numAttempts = 0;
+                    document.getElementById('num-attempts').textContent = '0';
+                    document.getElementById('num-hint').textContent = 'ژمارەیەکا نوی هاتە هەلبژارتن (1 - 100)!';
+                });
+
+                // Scoreboard
+                document.getElementById('add-player-btn').addEventListener('click', function () {
+                    const i = document.getElementById('new-player-name'); if (!i.value.trim()) return;
+                    players.push({ id: Date.now(), name: i.value.trim(), score: 0 }); i.value = '';
+                    savePlayers(); renderScoreboard(); renderOverlayPreview();
+                });
+                document.getElementById('score-reset-btn').addEventListener('click', function () {
+                    players.forEach(function (p) { p.score = 0; }); savePlayers(); renderScoreboard(); renderOverlayPreview();
+                });
+
+                // Chat Simulator
+                document.getElementById('clear-chat-btn').addEventListener('click', function () {
+                    document.getElementById('live-chat-feed').innerHTML = '<div class="text-center py-8 text-xs text-slate-500">چات هاتە پاقژکرن.</div>';
+                });
+                document.getElementById('sim-send-btn').addEventListener('click', function () {
+                    const u = document.getElementById('sim-username').value.trim() || 'karwan_kurd';
+                    const p = document.getElementById('sim-platform').value;
+                    const c = document.getElementById('sim-comment'); if (!c.value.trim()) return;
+                    processLiveComment(u, c.value.trim(), p); c.value = '';
+                });
+                document.getElementById('sim-comment').addEventListener('keypress', function (e) { if (e.key === 'Enter') document.getElementById('sim-send-btn').click(); });
+                document.querySelectorAll('.sim-quick-btn').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        const u = document.getElementById('sim-username').value.trim() || 'karwan_kurd';
+                        const p = document.getElementById('sim-platform').value;
+                        processLiveComment(u, btn.getAttribute('data-sim'), p);
+                    });
+                });
+                document.getElementById('sim-correct-btn').addEventListener('click', function () {
+                    const u = document.getElementById('sim-username').value.trim() || 'karwan_kurd';
+                    const p = document.getElementById('sim-platform').value;
+                    if (!gameStarted) { showToast('سەرەتا کرتە ل «دەستپێکرنا یاریێ» بکە!', true); return; }
+                    if (activeGame === 'quiz') processLiveComment(u, String(QUIZ_Q[quizIdx].ans + 1), p);
+                    else if (activeGame === 'scramble') processLiveComment(u, SCR_WORDS[scrIdx].word, p);
+                    else if (activeGame === 'fasttype') processLiveComment(u, FAST_WORDS[fastIdx], p);
+                    else if (activeGame === 'emoji') processLiveComment(u, EMOJI_Q[emojiIdx].a, p);
+                    else if (activeGame === 'number') processLiveComment(u, String(secretNumber), p);
+                    else processLiveComment(u, '1', p);
+                });
+                document.getElementById('sim-normal-btn').addEventListener('click', function () {
+                    const msgs = ['سڵاڤ بۆ هەمیان!', 'لایف گەلەک خۆشە 🔥', 'بژیت کوردستان'];
+                    processLiveComment(document.getElementById('sim-username').value || 'karwan_kurd', msgs[Math.floor(Math.random() * msgs.length)], document.getElementById('sim-platform').value);
+                });
+            }
+
+            function boot() {
+                bindEvents();
+                renderLobby(); renderQuiz(); renderSpy(); renderWheelList(); renderScramble();
+                renderFastType(); renderPoll(); renderEmoji(); renderScoreboard(); renderOverlayPreview();
+
+                const params = new URLSearchParams(window.location.search);
+                const ov = params.get('overlay');
+                if (ov) openStandaloneOverlay(ov, params.get('transparent') === '1', false);
+            }
+
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+            else boot();
+        })();
+    </script>
+</body>
+</html>
